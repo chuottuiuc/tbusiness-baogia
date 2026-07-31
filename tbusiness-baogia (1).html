@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tbusiness Media — Hệ thống Báo giá</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#0B0C0E;
+    --charcoal:#17191D;
+    --charcoal-2:#1F2226;
+    --yellow:#FFC629;
+    --blue:#1657D6;
+    --blue-2:#2E6BFF;
+    --paper:#F4F5F7;
+    --white:#FFFFFF;
+    --gray:#6B7280;
+    --gray-2:#9CA3AF;
+    --line:#E3E5EA;
+    --red:#D64545;
+    --green:#1E8F5E;
+    --shadow: 0 1px 2px rgba(11,12,14,.04), 0 8px 24px rgba(11,12,14,.06);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:var(--paper);
+    color:var(--black);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.brand,.tabnum{font-family:'Space Grotesk',sans-serif;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  button{font-family:inherit;cursor:pointer;}
+  input,select{font-family:inherit;}
+
+  /* ---------- LOGIN ---------- */
+  #loginScreen{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(255,198,41,.10), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(22,87,214,.18), transparent 45%),
+      var(--black);
+    padding:24px;
+  }
+  .login-card{
+    width:100%;max-width:400px;
+    background:var(--charcoal);
+    border:1px solid #2A2D33;
+    border-radius:18px;
+    padding:40px 34px 32px;
+    box-shadow:0 30px 60px rgba(0,0,0,.45);
+  }
+  .login-logo{
+    display:flex;align-items:center;gap:10px;margin-bottom:28px;
+  }
+  .login-logo .dot{width:12px;height:12px;border-radius:3px;background:var(--yellow);}
+  .login-logo .dot2{background:var(--blue-2);margin-left:-6px;}
+  .login-logo span{color:var(--white);font-weight:700;font-size:19px;letter-spacing:.2px;}
+  .login-logo small{color:var(--gray-2);font-size:11px;display:block;font-family:'Inter';font-weight:500;letter-spacing:.08em;text-transform:uppercase;margin-top:2px;}
+  .login-card h1{color:var(--white);font-size:22px;margin:0 0 6px;font-weight:600;}
+  .login-card p.sub{color:var(--gray-2);font-size:13.5px;margin:0 0 26px;line-height:1.5;}
+  .field-label{color:#D5D8DE;font-size:12.5px;font-weight:600;margin-bottom:7px;display:block;letter-spacing:.02em;}
+  #loginCode{
+    width:100%;padding:13px 14px;border-radius:10px;border:1px solid #34383F;
+    background:#0F1114;color:var(--white);font-size:15px;letter-spacing:.03em;
+    outline:none;transition:border-color .15s;
+  }
+  #loginCode:focus{border-color:var(--yellow);}
+  #loginBtn{
+    width:100%;margin-top:16px;padding:13px;border:none;border-radius:10px;
+    background:var(--yellow);color:var(--black);font-weight:700;font-size:14.5px;
+    letter-spacing:.02em;transition:transform .1s, filter .15s;
+  }
+  #loginBtn:hover{filter:brightness(1.06);}
+  #loginBtn:active{transform:scale(.98);}
+  #loginError{
+    display:none;margin-top:14px;padding:11px 13px;border-radius:9px;
+    background:rgba(214,69,69,.12);border:1px solid rgba(214,69,69,.35);
+    color:#FF9C9C;font-size:12.5px;line-height:1.55;
+  }
+  .login-contact{
+    margin-top:22px;padding-top:18px;border-top:1px solid #2A2D33;
+    font-size:12px;color:var(--gray-2);line-height:1.6;
+  }
+  .login-contact b{color:var(--yellow);font-weight:600;}
+  .login-hint{margin-top:10px;font-size:11px;color:#565A62;line-height:1.5;}
+
+  /* ---------- APP SHELL ---------- */
+  #app{display:none;min-height:100vh;}
+  .topbar{
+    height:60px;background:var(--black);display:flex;align-items:center;
+    justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:40;
+  }
+  .topbar .brand{color:var(--white);font-weight:700;font-size:16px;display:flex;align-items:center;gap:9px;}
+  .brand .sq{width:10px;height:10px;background:var(--yellow);border-radius:2px;}
+  .brand .sq2{background:var(--blue-2);margin-left:-5px;}
+  .topbar-right{display:flex;align-items:center;gap:14px;}
+  .role-badge{
+    font-size:11.5px;font-weight:600;padding:6px 12px;border-radius:20px;
+    letter-spacing:.03em;
+  }
+  .role-badge.boss{background:rgba(255,198,41,.16);color:var(--yellow);border:1px solid rgba(255,198,41,.3);}
+  .role-badge.sale{background:rgba(46,107,255,.18);color:#7FA3FF;border:1px solid rgba(46,107,255,.35);}
+  #logoutBtn{
+    background:transparent;border:1px solid #33363c;color:#C7CAD1;
+    padding:7px 13px;border-radius:8px;font-size:12.5px;font-weight:500;
+  }
+  #logoutBtn:hover{border-color:#4a4e56;color:#fff;}
+
+  .layout{display:flex;min-height:calc(100vh - 60px);}
+  .sidebar{
+    width:236px;background:var(--charcoal);flex-shrink:0;
+    padding:22px 14px;display:flex;flex-direction:column;gap:3px;
+  }
+  .sidebar .grouplabel{color:#6B6F78;font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;padding:6px 10px 10px;}
+  .navitem{
+    display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:9px;
+    color:#B7BAC1;font-size:13.5px;font-weight:500;background:transparent;border:none;
+    width:100%;text-align:left;transition:background .12s,color .12s;
+  }
+  .navitem:hover{background:#22252b;color:#fff;}
+  .navitem.active{background:var(--yellow);color:var(--black);font-weight:600;}
+  .navitem .tabnum{
+    font-size:10.5px;width:20px;height:20px;border-radius:5px;background:#2A2D33;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:600;
+    color:#9498A0;
+  }
+  .navitem.active .tabnum{background:rgba(11,12,14,.18);color:var(--black);}
+
+  .main{flex:1;padding:30px 34px 60px;max-width:1180px;}
+  .page-head{margin-bottom:26px;}
+  .page-head h1{font-size:21px;margin:0 0 5px;font-weight:600;}
+  .page-head p{margin:0;color:var(--gray);font-size:13.5px;line-height:1.5;max-width:640px;}
+
+  .panel{display:none;}
+  .panel.active{display:block;}
+
+  .card{
+    background:var(--white);border:1px solid var(--line);border-radius:14px;
+    padding:22px 24px;margin-bottom:20px;box-shadow:var(--shadow);
+  }
+  .card h2{font-size:14.5px;font-weight:600;margin:0 0 4px;display:flex;align-items:center;gap:8px;}
+  .card h2 .n{
+    font-size:10.5px;background:var(--black);color:var(--white);width:19px;height:19px;
+    border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-weight:600;
+  }
+  .card .desc{color:var(--gray);font-size:12.5px;margin:0 0 16px;}
+
+  table.datatbl{width:100%;border-collapse:collapse;font-size:13px;}
+  table.datatbl th{
+    text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;
+    color:var(--gray);font-weight:600;padding:0 10px 8px;border-bottom:1px solid var(--line);
+  }
+  table.datatbl td{padding:8px 10px;border-bottom:1px solid #EEEFF2;vertical-align:middle;}
+  table.datatbl tr:last-child td{border-bottom:none;}
+  table.datatbl input, table.datatbl select{
+    width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:7px;
+    font-size:12.5px;background:#FBFBFC;outline:none;
+  }
+  table.datatbl input:focus, table.datatbl select:focus{border-color:var(--blue-2);background:#fff;}
+  .rowdel{
+    background:transparent;border:none;color:var(--gray-2);font-size:16px;padding:4px 8px;
+    border-radius:6px;
+  }
+  .rowdel:hover{background:#FDECEC;color:var(--red);}
+
+  .addrow-btn{
+    margin-top:12px;background:var(--paper);border:1px dashed #C7CAD1;color:var(--gray);
+    padding:9px 14px;border-radius:9px;font-size:12.5px;font-weight:600;width:100%;
+  }
+  .addrow-btn:hover{background:#ECEDF0;color:var(--black);border-color:#B4B8C0;}
+
+  .inline-fields{display:flex;gap:14px;flex-wrap:wrap;}
+  .ifield{display:flex;flex-direction:column;gap:6px;min-width:150px;}
+  .ifield label{font-size:11.5px;font-weight:600;color:var(--gray);}
+  .ifield input, .ifield select{
+    padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:13px;
+  }
+
+  .save-row{display:flex;justify-content:flex-end;margin-top:4px;}
+  .btn{
+    padding:10px 18px;border-radius:9px;font-weight:600;font-size:13px;border:none;
+    display:inline-flex;align-items:center;gap:7px;
+  }
+  .btn-dark{background:var(--black);color:#fff;}
+  .btn-dark:hover{background:#000;filter:brightness(1.15);}
+  .btn-yellow{background:var(--yellow);color:var(--black);}
+  .btn-yellow:hover{filter:brightness(1.05);}
+  .btn-blue{background:var(--blue);color:#fff;}
+  .btn-blue:hover{filter:brightness(1.08);}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--black);}
+  .btn-ghost:hover{background:var(--paper);}
+  .save-toast{
+    display:none;position:fixed;bottom:26px;left:50%;transform:translateX(-50%);
+    background:var(--black);color:#fff;padding:11px 20px;border-radius:30px;font-size:12.5px;
+    font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.25);z-index:100;
+  }
+
+  /* Bang san pham */
+  .price-table-wrap{overflow-x:auto;}
+  table.pricetbl{width:100%;border-collapse:collapse;font-size:13px;}
+  table.pricetbl th{
+    background:var(--black);color:#fff;padding:10px 12px;text-align:left;font-size:11px;
+    text-transform:uppercase;letter-spacing:.04em;font-weight:600;
+  }
+  table.pricetbl th:first-child{border-radius:9px 0 0 0;}
+  table.pricetbl th:last-child{border-radius:0 9px 0 0;}
+  table.pricetbl td{padding:11px 12px;border-bottom:1px solid #EEEFF2;}
+  table.pricetbl td.price{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--blue);}
+  table.pricetbl tr:hover td{background:#FAFBFC;}
+
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+  .kpi{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:16px 18px;}
+  .kpi .lbl{font-size:11px;color:var(--gray);font-weight:600;text-transform:uppercase;letter-spacing:.04em;}
+  .kpi .val{font-family:'IBM Plex Mono',monospace;font-size:19px;font-weight:600;margin-top:6px;}
+  .kpi.accent .val{color:var(--blue);}
+  .kpi.accent2 .val{color:#B8860F;}
+
+  /* SALE quote builder */
+  .quote-line{
+    border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px;background:#FBFBFC;
+    position:relative;
+  }
+  .quote-line .qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+  .quote-line .qhead .qnum{
+    font-size:11px;font-weight:700;color:#fff;background:var(--blue);padding:3px 9px;border-radius:14px;
+  }
+  .quote-line .qdel{background:none;border:none;color:var(--gray-2);font-size:14px;}
+  .quote-line .qdel:hover{color:var(--red);}
+  .staffline{display:flex;gap:8px;align-items:center;margin-bottom:7px;}
+  .staffline select, .staffline input{padding:8px 10px;border:1px solid var(--line);border-radius:7px;font-size:12.5px;}
+  .staffline select{flex:2;}
+  .staffline input{flex:1;}
+  .addstaff{background:transparent;border:1px dashed #C7CAD1;color:var(--gray);border-radius:7px;padding:6px 10px;font-size:12px;width:100%;margin-top:2px;}
+  .addstaff:hover{background:#ECEDF0;color:var(--black);}
+  .line-summary{
+    display:flex;gap:20px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);
+    flex-wrap:wrap;
+  }
+  .ls-item{font-size:12px;}
+  .ls-item .l{color:var(--gray);display:block;margin-bottom:2px;}
+  .ls-item .v{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:13.5px;}
+  .ls-item.edit input{
+    font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:13px;
+    padding:6px 9px;border:1px solid var(--blue-2);border-radius:6px;width:150px;
+  }
+  .warn-low{color:var(--red);font-size:11px;margin-top:4px;}
+
+  .quote-totals{
+    background:var(--black);border-radius:14px;padding:22px 24px;color:#fff;margin-top:8px;
+  }
+  .qt-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+  .qt-item .l{font-size:11px;color:#9C9FA6;text-transform:uppercase;letter-spacing:.04em;font-weight:600;}
+  .qt-item .v{font-family:'IBM Plex Mono',monospace;font-size:19px;font-weight:600;margin-top:6px;}
+  .qt-item.hl .v{color:var(--yellow);}
+  .qt-item.hl2 .v{color:#7FA3FF;}
+
+  .theme-pick{display:flex;gap:10px;margin:14px 0 2px;}
+  .theme-sw{
+    width:38px;height:38px;border-radius:10px;border:2px solid transparent;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .theme-sw.sel{border-color:var(--blue-2);}
+  .theme-sw.black{background:#0B0C0E;}
+  .theme-sw.yellow{background:#FFC629;}
+  .theme-sw.blue{background:#1657D6;}
+  .theme-sw svg{opacity:0;width:16px;height:16px;}
+  .theme-sw.sel svg{opacity:1;}
+
+  .history-item{
+    border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px;
+    display:flex;justify-content:space-between;align-items:center;background:#fff;
+  }
+  .history-item .hleft b{font-size:13.5px;}
+  .history-item .hleft div{font-size:11.5px;color:var(--gray);margin-top:2px;}
+  .history-item .hright{font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:14.5px;color:var(--blue);}
+  .empty-state{
+    text-align:center;padding:40px 20px;color:var(--gray-2);font-size:13px;
+  }
+
+  /* ---------- PRINT AREA ---------- */
+  #printArea{display:none;}
+  @media print{
+    body *{visibility:hidden;}
+    #printArea, #printArea *{visibility:visible;}
+    #printArea{display:block;position:absolute;left:0;top:0;width:100%;padding:0;}
+    .noprint{display:none!important;}
+  }
+  .pq-header{padding:26px 34px;color:#fff;display:flex;justify-content:space-between;align-items:flex-start;}
+  .pq-header .pq-brand{font-size:20px;font-weight:700;font-family:'Space Grotesk',sans-serif;}
+  .pq-header .pq-brand small{display:block;font-size:10px;font-weight:500;opacity:.7;letter-spacing:.08em;margin-top:3px;}
+  .pq-header .pq-meta{text-align:right;font-size:11.5px;line-height:1.7;}
+  .pq-body{padding:26px 34px;}
+  .pq-info{display:flex;justify-content:space-between;margin-bottom:20px;font-size:12.5px;}
+  .pq-info div b{display:block;font-size:11px;color:var(--gray);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;font-weight:600;}
+  table.pq-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px;}
+  table.pq-table th{padding:9px 10px;text-align:left;font-size:10.5px;text-transform:uppercase;background:var(--paper);border-bottom:2px solid var(--black);}
+  table.pq-table td{padding:10px 10px;border-bottom:1px solid var(--line);}
+  table.pq-table td.num{font-family:'IBM Plex Mono',monospace;text-align:right;}
+  .pq-total-box{margin-top:14px;margin-left:auto;width:290px;font-size:13px;}
+  .pq-total-box .row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);}
+  .pq-total-box .row.grand{border-bottom:none;border-top:2px solid var(--black);margin-top:4px;padding-top:10px;font-weight:700;font-size:15px;}
+  .pq-foot{padding:20px 34px 30px;font-size:11px;color:var(--gray);border-top:1px solid var(--line);margin-top:10px;display:flex;justify-content:space-between;}
+
+  ::selection{background:var(--yellow);color:var(--black);}
+
+  @media(max-width:900px){
+    .layout{flex-direction:column;}
+    .sidebar{width:100%;flex-direction:row;overflow-x:auto;}
+    .kpi-row, .qt-grid{grid-template-columns:repeat(2,1fr);}
+    .main{padding:20px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== LOGIN ===================== -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="dot"></div><div class="dot dot2"></div>
+      <div>
+        <span>TBUSINESS MEDIA</span>
+        <small>Hệ thống báo giá nội bộ</small>
+      </div>
+    </div>
+    <h1>Đăng nhập</h1>
+    <p class="sub">Nhập mã đăng nhập được cấp để truy cập bảng cấu hình Sếp hoặc Sale.</p>
+    <label class="field-label" for="loginCode">Mã đăng nhập</label>
+    <input id="loginCode" type="password" placeholder="••••••••" autocomplete="off">
+    <button id="loginBtn" onclick="handleLogin()">Đăng nhập</button>
+    <div id="loginError"></div>
+    <div class="login-contact">
+      Chưa có mã đăng nhập? Vui lòng liên hệ <b>Ban Quản Trị — 0866809177</b> để được cấp mã.
+    </div>
+    <div class="login-hint">* Mã đăng nhập do quản trị hệ thống khởi tạo. Có thể thay đổi mã trong file cấu hình (biến BOSS_CODE / SALE_CODE).</div>
+  </div>
+</div>
+
+<!-- ===================== APP ===================== -->
+<div id="app">
+  <div class="topbar">
+    <div class="brand"><div class="sq"></div><div class="sq sq2"></div>&nbsp;TBUSINESS MEDIA</div>
+    <div class="topbar-right">
+      <span id="roleBadge" class="role-badge boss">SẾP</span>
+      <button id="logoutBtn" onclick="handleLogout()">Đăng xuất</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- ---------- SIDEBAR: BOSS ---------- -->
+    <div class="sidebar" id="bossSidebar" style="display:none;">
+      <div class="grouplabel">Cấu hình chi phí</div>
+      <button class="navitem active" data-tab="fixed" onclick="switchTab('fixed')"><span class="tabnum">01</span>Chi phí cố định</button>
+      <button class="navitem" data-tab="staff" onclick="switchTab('staff')"><span class="tabnum">02</span>Lương nhân sự</button>
+      <button class="navitem" data-tab="equip" onclick="switchTab('equip')"><span class="tabnum">03</span>Thiết bị khấu hao</button>
+      <button class="navitem" data-tab="products" onclick="switchTab('products')"><span class="tabnum">04</span>Sản phẩm &amp; biên LN</button>
+      <button class="navitem" data-tab="commission" onclick="switchTab('commission')"><span class="tabnum">05</span>Hoa hồng &amp; khuyến mãi</button>
+      <div class="grouplabel" style="margin-top:10px;">Kết quả</div>
+      <button class="navitem" data-tab="pricetable" onclick="switchTab('pricetable')"><span class="tabnum">06</span>Bảng sản phẩm</button>
+    </div>
+
+    <!-- ---------- SIDEBAR: SALE ---------- -->
+    <div class="sidebar" id="saleSidebar" style="display:none;">
+      <div class="grouplabel">Báo giá</div>
+      <button class="navitem active" data-tab="newquote" onclick="switchTab('newquote')"><span class="tabnum">01</span>Tạo báo giá</button>
+      <button class="navitem" data-tab="history" onclick="switchTab('history')"><span class="tabnum">02</span>Lịch sử báo giá</button>
+    </div>
+
+    <div class="main">
+
+      <!-- ============ PANEL: CHI PHI CO DINH ============ -->
+      <div class="panel" id="panel-fixed">
+        <div class="page-head">
+          <h1>Chi phí cố định</h1>
+          <p>Mặt bằng, điện nước và các chi phí vận hành hàng tháng. Hệ thống quy đổi tự động ra chi phí/ngày (chia 30) để phân bổ vào báo giá.</p>
+        </div>
+        <div class="card">
+          <h2><span class="n">1</span>Danh sách chi phí cố định</h2>
+          <p class="desc">Đơn vị: VNĐ / tháng</p>
+          <table class="datatbl">
+            <thead><tr><th style="width:50%">Khoản mục</th><th>Số tiền / tháng</th><th style="width:40px"></th></tr></thead>
+            <tbody id="fixedCostBody"></tbody>
+          </table>
+          <button class="addrow-btn" onclick="addFixedCost()">+ Thêm khoản chi phí cố định</button>
+          <div class="save-row"><button class="btn btn-dark" onclick="saveAll('Đã lưu chi phí cố định')">Lưu cấu hình</button></div>
+        </div>
+      </div>
+
+      <!-- ============ PANEL: LUONG NHAN SU ============ -->
+      <div class="panel" id="panel-staff">
+        <div class="page-head">
+          <h1>Lương nhân sự</h1>
+          <p>Vị trí, lương tháng và thưởng theo % dự án × doanh thu hợp đồng. Đơn giá/ngày công quy đổi theo 26 ngày công/tháng.</p>
+        </div>
+        <div class="card">
+          <h2><span class="n">1</span>Danh sách vị trí nhân sự</h2>
+          <table class="datatbl">
+            <thead><tr><th style="width:26%">Vị trí</th><th>Lương / tháng</th><th>Thưởng % dự án</th><th>Đơn giá/ngày</th><th style="width:40px"></th></tr></thead>
+            <tbody id="staffBody"></tbody>
+          </table>
+          <button class="addrow-btn" onclick="addStaff()">+ Thêm vị trí nhân sự</button>
+          <div class="save-row"><button class="btn btn-dark" onclick="saveAll('Đã lưu lương nhân sự')">Lưu cấu hình</button></div>
+        </div>
+      </div>
+
+      <!-- ============ PANEL: THIET BI KHAU HAO ============ -->
+      <div class="panel" id="panel-equip">
+        <div class="page-head">
+          <h1>Thiết bị khấu hao</h1>
+          <p>Tên thiết bị, số lượng, đơn giá và số năm khấu hao — dùng để tính chi phí vận hành phân bổ mỗi ngày.</p>
+        </div>
+        <div class="card">
+          <h2><span class="n">1</span>Danh sách thiết bị</h2>
+          <table class="datatbl">
+            <thead><tr><th style="width:28%">Tên thiết bị</th><th>Số lượng</th><th>Đơn giá</th><th>Số năm KH</th><th>KH / ngày</th><th style="width:40px"></th></tr></thead>
+            <tbody id="equipBody"></tbody>
+          </table>
+          <button class="addrow-btn" onclick="addEquip()">+ Thêm thiết bị</button>
+          <div class="save-row"><button class="btn btn-dark" onclick="saveAll('Đã lưu thiết bị khấu hao')">Lưu cấu hình</button></div>
+        </div>
+      </div>
+
+      <!-- ============ PANEL: SAN PHAM & BIEN LOI NHUAN ============ -->
+      <div class="panel" id="panel-products">
+        <div class="page-head">
+          <h1>Sản phẩm / Dịch vụ &amp; biên lợi nhuận</h1>
+          <p>Đặt tên dịch vụ và biên lợi nhuận mong muốn. Khi Sale lập báo giá, hệ thống lấy chi phí nhân sự thực tế của dòng báo giá và cộng biên lợi nhuận này để ra giá bán.</p>
+        </div>
+        <div class="card">
+          <h2><span class="n">1</span>Danh mục dịch vụ</h2>
+          <table class="datatbl">
+            <thead><tr><th style="width:55%">Tên dịch vụ / sản phẩm</th><th>Biên lợi nhuận mong muốn (%)</th><th style="width:40px"></th></tr></thead>
+            <tbody id="productBody"></tbody>
+          </table>
+          <button class="addrow-btn" onclick="addProduct()">+ Thêm dịch vụ</button>
+          <div class="save-row"><button class="btn btn-dark" onclick="saveAll('Đã lưu danh mục dịch vụ')">Lưu cấu hình</button></div>
+        </div>
+      </div>
+
+      <!-- ============ PANEL: HOA HONG & KHUYEN MAI ============ -->
+      <div class="panel" id="panel-commission">
+        <div class="page-head">
+          <h1>Hoa hồng Sale &amp; khuyến mãi khách</h1>
+          <p>Mức hoa hồng áp dụng chung 1 tầng cho toàn bộ Sale, tính trên giá gốc của báo giá. Khuyến mãi là các mức giảm giá Sale có thể áp dụng cho khách khi chốt đơn.</p>
+        </div>
+        <div class="card">
+          <h2><span class="n">1</span>Hoa hồng cho Sale (1 tầng)</h2>
+          <div class="inline-fields">
+            <div class="ifield">
+              <label>% hoa hồng trên giá gốc</label>
+              <input type="number" id="commissionPct" min="0" max="100" step="0.5" oninput="recalcAll()">
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h2><span class="n">2</span>Khuyến mãi khách hàng</h2>
+          <table class="datatbl">
+            <thead><tr><th style="width:60%">Tên chương trình khuyến mãi</th><th>Giảm giá (%)</th><th style="width:40px"></th></tr></thead>
+            <tbody id="promoBody"></tbody>
+          </table>
+          <button class="addrow-btn" onclick="addPromo()">+ Thêm khuyến mãi</button>
+          <div class="save-row"><button class="btn btn-dark" onclick="saveAll('Đã lưu hoa hồng & khuyến mãi')">Lưu cấu hình</button></div>
+        </div>
+      </div>
+
+      <!-- ============ PANEL: BANG SAN PHAM (KET QUA) ============ -->
+      <div class="panel" id="panel-pricetable">
+        <div class="page-head">
+          <h1>Bảng sản phẩm</h1>
+          <p>Tổng hợp tự động từ cấu hình chi phí. Đây là bảng tham chiếu nội bộ — giá bán thực tế của từng báo giá còn phụ thuộc nhân sự &amp; số ngày Sale chọn.</p>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><div class="lbl">Chi phí cố định / ngày</div><div class="val mono" id="kpiFixedDay">0</div></div>
+          <div class="kpi"><div class="lbl">Khấu hao thiết bị / ngày</div><div class="val mono" id="kpiEquipDay">0</div></div>
+          <div class="kpi accent"><div class="lbl">Tổng chi phí vận hành / ngày</div><div class="val mono" id="kpiOverheadDay">0</div></div>
+          <div class="kpi accent2"><div class="lbl">Hoa hồng Sale hiện tại</div><div class="val mono" id="kpiCommission">0%</div></div>
+        </div>
+        <div class="card">
+          <h2><span class="n">✓</span>Bảng giá dịch vụ (tham chiếu)</h2>
+          <p class="desc">Giá minh hoạ theo 1 nhân sự vị trí thấp nhất, 1 ngày công — chỉ mang tính tham khảo biên lợi nhuận.</p>
+          <div class="price-table-wrap">
+            <table class="pricetbl" id="priceRefTable">
+              <thead><tr><th>Dịch vụ</th><th>Biên LN</th><th>Chi phí tham chiếu/ngày</th><th>Giá bán tham chiếu/ngày</th></tr></thead>
+              <tbody id="priceRefBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ PANEL SALE: TAO BAO GIA ============ -->
+      <div class="panel" id="panel-newquote">
+        <div class="page-head">
+          <h1>Tạo báo giá</h1>
+          <p>Chọn dịch vụ, nhân sự thực hiện và khoảng thời gian. Hệ thống tự tính giá gốc và hoa hồng — bạn có thể chỉnh giá báo khách trước khi xuất PDF.</p>
+        </div>
+
+        <div class="card">
+          <h2><span class="n">1</span>Thông tin khách hàng</h2>
+          <div class="inline-fields">
+            <div class="ifield" style="flex:1;min-width:220px;"><label>Tên khách hàng / công ty</label><input id="custName" type="text" placeholder="VD: Công ty CP ABC"></div>
+            <div class="ifield" style="flex:1;min-width:220px;"><label>Người liên hệ</label><input id="custContact" type="text" placeholder="VD: Chị Lan — 09xx xxx xxx"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2><span class="n">2</span>Các hạng mục báo giá</h2>
+          <div id="quoteLines"></div>
+          <button class="addrow-btn" onclick="addQuoteLine()">+ Thêm hạng mục dịch vụ</button>
+        </div>
+
+        <div class="card">
+          <h2><span class="n">3</span>Khuyến mãi áp dụng</h2>
+          <div class="inline-fields">
+            <div class="ifield" style="min-width:260px;">
+              <label>Chương trình khuyến mãi</label>
+              <select id="quotePromo" onchange="recalcQuote()"><option value="">— Không áp dụng —</option></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="quote-totals">
+          <div class="qt-grid">
+            <div class="qt-item"><div class="l">Tổng giá gốc</div><div class="v mono" id="qtOrig">0</div></div>
+            <div class="qt-item hl"><div class="l">Giá báo khách (sau KM)</div><div class="v mono" id="qtFinal">0</div></div>
+            <div class="qt-item hl2"><div class="l">Hoa hồng Sale</div><div class="v mono" id="qtCommission">0</div></div>
+            <div class="qt-item hl2"><div class="l">Tổng thu nhập Sale</div><div class="v mono" id="qtSaleProfit">0</div></div>
+          </div>
+          <div class="theme-pick">
+            <div style="font-size:11.5px;color:#9C9FA6;align-self:center;margin-right:4px;">Màu bảng báo giá:</div>
+            <button class="theme-sw black sel" data-theme="black" onclick="setPdfTheme('black')" title="Đen"></button>
+            <button class="theme-sw yellow" data-theme="yellow" onclick="setPdfTheme('yellow')" title="Vàng"></button>
+            <button class="theme-sw blue" data-theme="blue" onclick="setPdfTheme('blue')" title="Xanh dương"></button>
+          </div>
+          <div style="margin-top:16px;display:flex;gap:10px;">
+            <button class="btn btn-yellow" onclick="confirmAndExport()">✓ Xác nhận &amp; Xuất PDF báo giá</button>
+            <button class="btn btn-ghost" style="background:transparent;color:#fff;border-color:#3a3d44;" onclick="resetQuote()">Làm mới</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ PANEL SALE: HISTORY ============ -->
+      <div class="panel" id="panel-history">
+        <div class="page-head">
+          <h1>Lịch sử báo giá</h1>
+          <p>Các báo giá đã xác nhận, lưu chung cho toàn bộ tài khoản Sale.</p>
+        </div>
+        <div id="historyList"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="save-toast" id="saveToast"></div>
+
+<!-- ===================== PRINT TEMPLATE ===================== -->
+<div id="printArea">
+  <div class="pq-header" id="pqHeader" style="background:#0B0C0E;">
+    <div class="pq-brand">TBUSINESS MEDIA<small>BẢNG BÁO GIÁ DỊCH VỤ</small></div>
+    <div class="pq-meta" id="pqHeaderMeta"></div>
+  </div>
+  <div class="pq-body">
+    <div class="pq-info">
+      <div><b>Khách hàng</b><span id="pqCust"></span></div>
+      <div><b>Người liên hệ</b><span id="pqContact"></span></div>
+      <div><b>Ngày báo giá</b><span id="pqDate"></span></div>
+    </div>
+    <table class="pq-table">
+      <thead><tr><th>Dịch vụ</th><th>Nhân sự thực hiện</th><th>Thời gian</th><th class="num">Thành tiền (VNĐ)</th></tr></thead>
+      <tbody id="pqLines"></tbody>
+    </table>
+    <div class="pq-total-box" id="pqTotalBox"></div>
+  </div>
+  <div class="pq-foot">
+    <span>Tbusiness Media — Báo giá có hiệu lực 15 ngày kể từ ngày phát hành.</span>
+    <span>Hotline: 0866 809 177</span>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CONSTANTS
+   ============================================================ */
+const BOSS_CODE = "SEP-2026";
+const SALE_CODE = "SALE-2026";
+const WORK_DAYS_PER_MONTH = 26;
+const DAYS_PER_MONTH = 30;
+
+let currentRole = null; // 'boss' | 'sale'
+let currentTab = null;
+let pdfTheme = 'black';
+
+let config = {
+  fixedCosts: [],
+  staff: [],
+  equipment: [],
+  products: [],
+  commissionPct: 10,
+  promotions: []
+};
+
+let quoteLines = []; // {id, productId, staff:[{position,qty}], dateFrom, dateTo, overridePrice}
+let quoteHistory = [];
+
+/* ============================================================
+   STORAGE HELPERS (shared across roles/sessions)
+   ============================================================ */
+async function loadFromStorage(){
+  try{
+    const c = await window.storage.get('tbusiness_config', true);
+    if(c && c.value){ config = JSON.parse(c.value); }
+  }catch(e){ /* not found or unavailable -> keep defaults */ }
+  try{
+    const h = await window.storage.get('tbusiness_quote_history', true);
+    if(h && h.value){ quoteHistory = JSON.parse(h.value); }
+  }catch(e){ /* none yet */ }
+  if(!config.fixedCosts || config.fixedCosts.length===0) seedDefaults();
+}
+
+async function persistConfig(){
+  try{ await window.storage.set('tbusiness_config', JSON.stringify(config), true); }catch(e){}
+}
+async function persistHistory(){
+  try{ await window.storage.set('tbusiness_quote_history', JSON.stringify(quoteHistory), true); }catch(e){}
+}
+
+function seedDefaults(){
+  config.fixedCosts = [
+    {id: uid(), name:'Mặt bằng văn phòng', amount:15000000},
+    {id: uid(), name:'Điện, nước, internet', amount:3000000}
+  ];
+  config.staff = [
+    {id: uid(), position:'Quay phim', salary:12000000, bonusPct:2},
+    {id: uid(), position:'Dựng phim / Editor', salary:11000000, bonusPct:2},
+    {id: uid(), position:'MC / Diễn viên', salary:8000000, bonusPct:1}
+  ];
+  config.equipment = [
+    {id: uid(), name:'Máy quay Sony FX3', qty:2, unitPrice:65000000, years:4},
+    {id: uid(), name:'Bộ đèn studio', qty:1, unitPrice:25000000, years:5}
+  ];
+  config.products = [
+    {id: uid(), name:'Quay dựng video sự kiện', marginPct:35},
+    {id: uid(), name:'TVC quảng cáo', marginPct:45},
+    {id: uid(), name:'Chụp ảnh sản phẩm', marginPct:30}
+  ];
+  config.commissionPct = 10;
+  config.promotions = [
+    {id: uid(), name:'Khách hàng thân thiết', pct:5},
+    {id: uid(), name:'Ưu đãi hợp đồng dài hạn', pct:10}
+  ];
+}
+
+function uid(){ return 'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+
+/* ============================================================
+   LOGIN
+   ============================================================ */
+async function handleLogin(){
+  const val = document.getElementById('loginCode').value.trim();
+  const errBox = document.getElementById('loginError');
+  if(val === BOSS_CODE){ currentRole='boss'; }
+  else if(val === SALE_CODE){ currentRole='sale'; }
+  else{
+    errBox.style.display='block';
+    errBox.innerHTML = 'Mã đăng nhập không đúng. Vui lòng liên hệ <b>Ban Quản Trị — 0866809177</b> để được cấp mã.';
+    return;
+  }
+  errBox.style.display='none';
+  await loadFromStorage();
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('app').style.display='block';
+  const badge = document.getElementById('roleBadge');
+  if(currentRole==='boss'){
+    badge.textContent='SẾP'; badge.className='role-badge boss';
+    document.getElementById('bossSidebar').style.display='flex';
+    document.getElementById('saleSidebar').style.display='none';
+    switchTab('fixed');
+  }else{
+    badge.textContent='SALE'; badge.className='role-badge sale';
+    document.getElementById('saleSidebar').style.display='flex';
+    document.getElementById('bossSidebar').style.display='none';
+    switchTab('newquote');
+    if(quoteLines.length===0) addQuoteLine();
+  }
+}
+function handleLogout(){
+  currentRole=null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('loginCode').value='';
+}
+document.getElementById('loginCode').addEventListener('keydown', e=>{ if(e.key==='Enter') handleLogin(); });
+
+/* ============================================================
+   TAB SWITCHING
+   ============================================================ */
+function switchTab(tab){
+  currentTab = tab;
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.navitem').forEach(n=>n.classList.remove('active'));
+  const panel = document.getElementById('panel-'+tab);
+  if(panel) panel.classList.add('active');
+  document.querySelectorAll(`.navitem[data-tab="${tab}"]`).forEach(n=>n.classList.add('active'));
+
+  if(tab==='fixed') renderFixedCosts();
+  if(tab==='staff') renderStaff();
+  if(tab==='equip') renderEquip();
+  if(tab==='products') renderProducts();
+  if(tab==='commission') renderCommission();
+  if(tab==='pricetable') renderPriceTable();
+  if(tab==='newquote'){ renderPromoOptions(); renderQuoteLines(); }
+  if(tab==='history') renderHistory();
+}
+
+/* ============================================================
+   CALC HELPERS
+   ============================================================ */
+function fixedCostPerDay(){
+  const total = config.fixedCosts.reduce((s,f)=>s+(Number(f.amount)||0),0);
+  return total/DAYS_PER_MONTH;
+}
+function equipDepPerDay(){
+  return config.equipment.reduce((s,e)=>{
+    const annual = (Number(e.qty)||0)*(Number(e.unitPrice)||0)/(Number(e.years)||1);
+    return s + annual/365;
+  },0);
+}
+function staffDailyRate(position){
+  const s = config.staff.find(x=>x.position===position);
+  if(!s) return 0;
+  return (Number(s.salary)||0)/WORK_DAYS_PER_MONTH;
+}
+function overheadPerDay(){ return fixedCostPerDay()+equipDepPerDay(); }
+function fmt(n){
+  n = Math.round(Number(n)||0);
+  return n.toLocaleString('vi-VN');
+}
+
+/* ============================================================
+   RENDER: FIXED COSTS
+   ============================================================ */
+function renderFixedCosts(){
+  const body = document.getElementById('fixedCostBody');
+  body.innerHTML = config.fixedCosts.map(f=>`
+    <tr>
+      <td><input value="${escapeHtml(f.name)}" oninput="updateFixed('${f.id}','name',this.value)"></td>
+      <td><input type="number" value="${f.amount}" oninput="updateFixed('${f.id}','amount',this.value)"></td>
+      <td><button class="rowdel" onclick="removeFixed('${f.id}')">✕</button></td>
+    </tr>`).join('') || emptyRow(3,'Chưa có khoản chi phí cố định nào');
+}
+function addFixedCost(){ config.fixedCosts.push({id:uid(),name:'',amount:0}); renderFixedCosts(); }
+function updateFixed(id,field,val){ const f=config.fixedCosts.find(x=>x.id===id); if(f) f[field]= field==='amount'?Number(val):val; }
+function removeFixed(id){ config.fixedCosts=config.fixedCosts.filter(x=>x.id!==id); renderFixedCosts(); }
+
+/* ============================================================
+   RENDER: STAFF
+   ============================================================ */
+function renderStaff(){
+  const body = document.getElementById('staffBody');
+  body.innerHTML = config.staff.map(s=>`
+    <tr>
+      <td><input value="${escapeHtml(s.position)}" oninput="updateStaff('${s.id}','position',this.value)"></td>
+      <td><input type="number" value="${s.salary}" oninput="updateStaff('${s.id}','salary',this.value)"></td>
+      <td><input type="number" value="${s.bonusPct}" oninput="updateStaff('${s.id}','bonusPct',this.value)"></td>
+      <td class="mono" style="white-space:nowrap;">${fmt((Number(s.salary)||0)/WORK_DAYS_PER_MONTH)}</td>
+      <td><button class="rowdel" onclick="removeStaff('${s.id}')">✕</button></td>
+    </tr>`).join('') || emptyRow(5,'Chưa có nhân sự nào');
+}
+function addStaff(){ config.staff.push({id:uid(),position:'',salary:0,bonusPct:0}); renderStaff(); }
+function updateStaff(id,field,val){
+  const s=config.staff.find(x=>x.id===id); if(!s) return;
+  s[field]= (field==='salary'||field==='bonusPct')?Number(val):val;
+  renderStaff();
+}
+function removeStaff(id){ config.staff=config.staff.filter(x=>x.id!==id); renderStaff(); }
+
+/* ============================================================
+   RENDER: EQUIPMENT
+   ============================================================ */
+function renderEquip(){
+  const body = document.getElementById('equipBody');
+  body.innerHTML = config.equipment.map(e=>{
+    const dep = ((Number(e.qty)||0)*(Number(e.unitPrice)||0)/(Number(e.years)||1))/365;
+    return `<tr>
+      <td><input value="${escapeHtml(e.name)}" oninput="updateEquip('${e.id}','name',this.value)"></td>
+      <td><input type="number" value="${e.qty}" oninput="updateEquip('${e.id}','qty',this.value)"></td>
+      <td><input type="number" value="${e.unitPrice}" oninput="updateEquip('${e.id}','unitPrice',this.value)"></td>
+      <td><input type="number" value="${e.years}" oninput="updateEquip('${e.id}','years',this.value)"></td>
+      <td class="mono">${fmt(dep)}</td>
+      <td><button class="rowdel" onclick="removeEquip('${e.id}')">✕</button></td>
+    </tr>`;
+  }).join('') || emptyRow(6,'Chưa có thiết bị nào');
+}
+function addEquip(){ config.equipment.push({id:uid(),name:'',qty:1,unitPrice:0,years:3}); renderEquip(); }
+function updateEquip(id,field,val){
+  const e=config.equipment.find(x=>x.id===id); if(!e) return;
+  e[field]= field==='name'?val:Number(val);
+  renderEquip();
+}
+function removeEquip(id){ config.equipment=config.equipment.filter(x=>x.id!==id); renderEquip(); }
+
+/* ============================================================
+   RENDER: PRODUCTS
+   ============================================================ */
+function renderProducts(){
+  const body = document.getElementById('productBody');
+  body.innerHTML = config.products.map(p=>`
+    <tr>
+      <td><input value="${escapeHtml(p.name)}" oninput="updateProduct('${p.id}','name',this.value)"></td>
+      <td><input type="number" value="${p.marginPct}" oninput="updateProduct('${p.id}','marginPct',this.value)"></td>
+      <td><button class="rowdel" onclick="removeProduct('${p.id}')">✕</button></td>
+    </tr>`).join('') || emptyRow(3,'Chưa có dịch vụ nào');
+}
+function addProduct(){ config.products.push({id:uid(),name:'',marginPct:30}); renderProducts(); }
+function updateProduct(id,field,val){
+  const p=config.products.find(x=>x.id===id); if(!p) return;
+  p[field]= field==='name'?val:Number(val);
+  renderProducts();
+}
+function removeProduct(id){ config.products=config.products.filter(x=>x.id!==id); renderProducts(); }
+
+/* ============================================================
+   RENDER: COMMISSION & PROMO
+   ============================================================ */
+function renderCommission(){
+  document.getElementById('commissionPct').value = config.commissionPct;
+  const body = document.getElementById('promoBody');
+  body.innerHTML = config.promotions.map(pr=>`
+    <tr>
+      <td><input value="${escapeHtml(pr.name)}" oninput="updatePromo('${pr.id}','name',this.value)"></td>
+      <td><input type="number" value="${pr.pct}" oninput="updatePromo('${pr.id}','pct',this.value)"></td>
+      <td><button class="rowdel" onclick="removePromo('${pr.id}')">✕</button></td>
+    </tr>`).join('') || emptyRow(3,'Chưa có chương trình khuyến mãi nào');
+}
+function addPromo(){ config.promotions.push({id:uid(),name:'',pct:0}); renderCommission(); }
+function updatePromo(id,field,val){
+  const pr=config.promotions.find(x=>x.id===id); if(!pr) return;
+  pr[field]= field==='name'?val:Number(val);
+}
+function removePromo(id){ config.promotions=config.promotions.filter(x=>x.id!==id); renderCommission(); }
+function recalcAll(){ config.commissionPct = Number(document.getElementById('commissionPct').value)||0; }
+
+/* ============================================================
+   RENDER: BANG SAN PHAM (reference)
+   ============================================================ */
+function renderPriceTable(){
+  document.getElementById('kpiFixedDay').textContent = fmt(fixedCostPerDay());
+  document.getElementById('kpiEquipDay').textContent = fmt(equipDepPerDay());
+  document.getElementById('kpiOverheadDay').textContent = fmt(overheadPerDay());
+  document.getElementById('kpiCommission').textContent = (config.commissionPct||0)+'%';
+
+  const cheapestRate = config.staff.length ? Math.min(...config.staff.map(s=>(Number(s.salary)||0)/WORK_DAYS_PER_MONTH)) : 0;
+  const body = document.getElementById('priceRefBody');
+  body.innerHTML = config.products.map(p=>{
+    const cost = cheapestRate; // reference: 1 nhan su, 1 ngay
+    const price = p.marginPct<100 ? cost/(1-(p.marginPct/100)) : cost;
+    return `<tr>
+      <td>${escapeHtml(p.name)||'—'}</td>
+      <td>${p.marginPct}%</td>
+      <td class="mono">${fmt(cost)}</td>
+      <td class="price">${fmt(price)}</td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="4" class="empty-state">Chưa có dịch vụ nào được cấu hình</td></tr>`;
+}
+
+/* ============================================================
+   SAVE (BOSS)
+   ============================================================ */
+async function saveAll(msg){
+  recalcAll();
+  await persistConfig();
+  showToast(msg);
+  if(currentTab==='pricetable') renderPriceTable();
+}
+function showToast(msg){
+  const t=document.getElementById('saveToast');
+  t.textContent = msg; t.style.display='block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=>{t.style.display='none';},2200);
+}
+
+/* ============================================================
+   SALE: QUOTE LINES
+   ============================================================ */
+function addQuoteLine(){
+  quoteLines.push({
+    id: uid(),
+    productId: config.products[0] ? config.products[0].id : '',
+    staff: [{position: config.staff[0]?config.staff[0].position:'', qty:1}],
+    dateFrom:'', dateTo:'',
+    overridePrice: null
+  });
+  renderQuoteLines();
+}
+function removeQuoteLine(id){ quoteLines = quoteLines.filter(l=>l.id!==id); renderQuoteLines(); }
+
+function renderQuoteLines(){
+  const wrap = document.getElementById('quoteLines');
+  if(quoteLines.length===0){
+    wrap.innerHTML = `<div class="empty-state">Chưa có hạng mục nào. Nhấn "+ Thêm hạng mục dịch vụ" để bắt đầu.</div>`;
+    updateQuoteTotals();
+    return;
+  }
+  wrap.innerHTML = quoteLines.map((line,idx)=>{
+    const productOpts = config.products.map(p=>`<option value="${p.id}" ${p.id===line.productId?'selected':''}>${escapeHtml(p.name)||'(chưa đặt tên)'}</option>`).join('');
+    const staffRows = line.staff.map((s,si)=>`
+      <div class="staffline">
+        <select onchange="updateLineStaff('${line.id}',${si},'position',this.value)">
+          ${config.staff.map(st=>`<option value="${st.position}" ${st.position===s.position?'selected':''}>${escapeHtml(st.position)||'(chưa đặt tên)'}</option>`).join('')}
+        </select>
+        <input type="number" min="1" value="${s.qty}" placeholder="SL" oninput="updateLineStaff('${line.id}',${si},'qty',this.value)">
+        <button class="rowdel" onclick="removeLineStaff('${line.id}',${si})">✕</button>
+      </div>`).join('');
+
+    const calc = computeLine(line);
+
+    return `<div class="quote-line">
+      <div class="qhead">
+        <span class="qnum">Hạng mục ${idx+1}</span>
+        <button class="qdel" onclick="removeQuoteLine('${line.id}')">Xoá ✕</button>
+      </div>
+      <div class="inline-fields">
+        <div class="ifield" style="flex:1;min-width:220px;">
+          <label>Tên dịch vụ</label>
+          <select onchange="updateLineField('${line.id}','productId',this.value)">${productOpts}</select>
+        </div>
+        <div class="ifield"><label>Ngày từ</label><input type="date" value="${line.dateFrom}" onchange="updateLineField('${line.id}','dateFrom',this.value)"></div>
+        <div class="ifield"><label>Ngày đến</label><input type="date" value="${line.dateTo}" onchange="updateLineField('${line.id}','dateTo',this.value)"></div>
+      </div>
+      <div style="margin-top:12px;">
+        <label style="font-size:11.5px;font-weight:600;color:var(--gray);display:block;margin-bottom:6px;">Nhân sự thực hiện</label>
+        ${staffRows}
+        <button class="addstaff" onclick="addLineStaff('${line.id}')">+ Thêm nhân sự</button>
+      </div>
+      <div class="line-summary">
+        <div class="ls-item"><span class="l">Số ngày</span><span class="v">${calc.numDays}</span></div>
+        <div class="ls-item"><span class="l">Chi phí nhân sự</span><span class="v">${fmt(calc.staffCost)}</span></div>
+        <div class="ls-item"><span class="l">Giá gốc (biên LN ${calc.marginPct}%)</span><span class="v">${fmt(calc.origPrice)}</span></div>
+        <div class="ls-item edit">
+          <span class="l">Giá báo khách</span>
+          <input type="number" value="${line.overridePrice!==null?line.overridePrice:Math.round(calc.origPrice)}" oninput="updateLineOverride('${line.id}',this.value)">
+        </div>
+      </div>
+      ${ (line.overridePrice!==null && line.overridePrice < calc.staffCost) ? `<div class="warn-low">⚠ Giá báo khách đang thấp hơn chi phí nhân sự thực tế — cần Sếp duyệt.</div>` : '' }
+    </div>`;
+  }).join('');
+  updateQuoteTotals();
+}
+
+function updateLineField(id,field,val){ const l=quoteLines.find(x=>x.id===id); if(l){ l[field]=val; renderQuoteLines(); } }
+function updateLineOverride(id,val){ const l=quoteLines.find(x=>x.id===id); if(l){ l.overridePrice = val===''?null:Number(val); renderQuoteLines(); } }
+function addLineStaff(id){ const l=quoteLines.find(x=>x.id===id); if(l){ l.staff.push({position: config.staff[0]?config.staff[0].position:'', qty:1}); renderQuoteLines(); } }
+function removeLineStaff(id,si){ const l=quoteLines.find(x=>x.id===id); if(l){ l.staff.splice(si,1); renderQuoteLines(); } }
+function updateLineStaff(id,si,field,val){
+  const l=quoteLines.find(x=>x.id===id); if(!l) return;
+  l.staff[si][field] = field==='qty'?Number(val):val;
+  renderQuoteLines();
+}
+
+function computeLine(line){
+  const product = config.products.find(p=>p.id===line.productId);
+  const marginPct = product ? Number(product.marginPct)||0 : 0;
+  let numDays = 1;
+  if(line.dateFrom && line.dateTo){
+    const d1 = new Date(line.dateFrom), d2 = new Date(line.dateTo);
+    const diff = Math.round((d2-d1)/(1000*60*60*24))+1;
+    numDays = diff>0 ? diff : 1;
+  }
+  const staffCostPerDay = line.staff.reduce((s,st)=> s + staffDailyRate(st.position)*(Number(st.qty)||0), 0);
+  const staffCost = staffCostPerDay*numDays;
+  const origPrice = marginPct<100 ? staffCost/(1-(marginPct/100)) : staffCost;
+  const finalPrice = line.overridePrice!==null ? line.overridePrice : origPrice;
+  return {product, marginPct, numDays, staffCost, origPrice, finalPrice};
+}
+
+function renderPromoOptions(){
+  const sel = document.getElementById('quotePromo');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— Không áp dụng —</option>' +
+    config.promotions.map(pr=>`<option value="${pr.id}">${escapeHtml(pr.name)} (-${pr.pct}%)</option>`).join('');
+  sel.value = cur;
+}
+function recalcQuote(){ updateQuoteTotals(); }
+
+function updateQuoteTotals(){
+  let totalOrig=0, totalFinal=0, totalStaffCost=0;
+  quoteLines.forEach(line=>{
+    const c = computeLine(line);
+    totalOrig += c.origPrice;
+    totalFinal += c.finalPrice;
+    totalStaffCost += c.staffCost;
+  });
+  const overhead = overheadPerDay() * maxQuoteDays();
+  totalOrig += overhead; totalFinal += overhead;
+
+  const promoId = document.getElementById('quotePromo') ? document.getElementById('quotePromo').value : '';
+  const promo = config.promotions.find(p=>p.id===promoId);
+  const promoPct = promo ? Number(promo.pct)||0 : 0;
+  const finalAfterPromo = totalFinal*(1-promoPct/100);
+
+  const commission = totalOrig * ((config.commissionPct||0)/100);
+  const extraFromSale = Math.max(0, totalFinal-totalOrig); // sale's own markup gain
+  const saleProfit = commission+extraFromSale;
+
+  document.getElementById('qtOrig').textContent = fmt(totalOrig);
+  document.getElementById('qtFinal').textContent = fmt(finalAfterPromo);
+  document.getElementById('qtCommission').textContent = fmt(commission);
+  document.getElementById('qtSaleProfit').textContent = fmt(saleProfit);
+
+  return {totalOrig, totalFinal, finalAfterPromo, commission, saleProfit, promoPct, promoName: promo?promo.name:''};
+}
+function maxQuoteDays(){
+  let max=1;
+  quoteLines.forEach(l=>{
+    if(l.dateFrom && l.dateTo){
+      const d1=new Date(l.dateFrom), d2=new Date(l.dateTo);
+      const diff=Math.round((d2-d1)/(1000*60*60*24))+1;
+      if(diff>max) max=diff;
+    }
+  });
+  return max;
+}
+function resetQuote(){ quoteLines=[]; addQuoteLine(); }
+
+function setPdfTheme(t){
+  pdfTheme = t;
+  document.querySelectorAll('.theme-sw').forEach(el=>el.classList.remove('sel'));
+  document.querySelector(`.theme-sw[data-theme="${t}"]`).classList.add('sel');
+}
+
+/* ============================================================
+   CONFIRM & EXPORT PDF
+   ============================================================ */
+async function confirmAndExport(){
+  if(quoteLines.length===0){ alert('Vui lòng thêm ít nhất một hạng mục dịch vụ.'); return; }
+  const custName = document.getElementById('custName').value || '(chưa nhập tên khách hàng)';
+  const custContact = document.getElementById('custContact').value || '—';
+  const totals = updateQuoteTotals();
+  const now = new Date();
+
+  // build print area
+  const themeColor = pdfTheme==='yellow' ? '#FFC629' : (pdfTheme==='blue' ? '#1657D6' : '#0B0C0E');
+  const themeText = pdfTheme==='yellow' ? '#0B0C0E' : '#ffffff';
+  const header = document.getElementById('pqHeader');
+  header.style.background = themeColor;
+  header.querySelector('.pq-brand').style.color = themeText;
+  header.querySelector('.pq-brand small').style.color = themeText;
+  document.getElementById('pqHeaderMeta').style.color = themeText;
+  document.getElementById('pqHeaderMeta').innerHTML = `Mã báo giá: ${'BG'+now.getTime().toString().slice(-6)}<br>Ngày: ${now.toLocaleDateString('vi-VN')}`;
+
+  document.getElementById('pqCust').textContent = custName;
+  document.getElementById('pqContact').textContent = custContact;
+  document.getElementById('pqDate').textContent = now.toLocaleDateString('vi-VN');
+
+  document.getElementById('pqLines').innerHTML = quoteLines.map(line=>{
+    const c = computeLine(line);
+    const staffTxt = line.staff.map(s=>`${s.qty} × ${escapeHtml(s.position)}`).join(', ');
+    const timeTxt = (line.dateFrom&&line.dateTo) ? `${line.dateFrom} → ${line.dateTo} (${c.numDays} ngày)` : `${c.numDays} ngày`;
+    return `<tr>
+      <td>${escapeHtml(c.product?c.product.name:'')}</td>
+      <td>${staffTxt}</td>
+      <td>${timeTxt}</td>
+      <td class="num">${fmt(c.finalPrice)}</td>
+    </tr>`;
+  }).join('');
+
+  const overheadRow = overheadPerDay()*maxQuoteDays();
+  let boxHtml = `<div class="row"><span>Tạm tính</span><span class="mono">${fmt(totals.totalFinal)}</span></div>`;
+  if(totals.promoPct>0){
+    boxHtml += `<div class="row"><span>Khuyến mãi: ${escapeHtml(totals.promoName)}</span><span class="mono">-${totals.promoPct}%</span></div>`;
+  }
+  boxHtml += `<div class="row grand"><span>Tổng cộng</span><span class="mono">${fmt(totals.finalAfterPromo)} đ</span></div>`;
+  document.getElementById('pqTotalBox').innerHTML = boxHtml;
+
+  // save to shared history (internal record incl. sale profit; customer PDF above never shows cost/commission)
+  quoteHistory.unshift({
+    id: uid(),
+    date: now.toISOString(),
+    customer: custName,
+    contact: custContact,
+    total: totals.finalAfterPromo,
+    commission: totals.commission,
+    saleProfit: totals.saleProfit
+  });
+  await persistHistory();
+
+  window.print();
+}
+
+/* ============================================================
+   HISTORY
+   ============================================================ */
+function renderHistory(){
+  const wrap = document.getElementById('historyList');
+  if(quoteHistory.length===0){
+    wrap.innerHTML = `<div class="empty-state">Chưa có báo giá nào được xác nhận.</div>`;
+    return;
+  }
+  wrap.innerHTML = quoteHistory.map(h=>`
+    <div class="history-item">
+      <div class="hleft">
+        <b>${escapeHtml(h.customer)}</b>
+        <div>${new Date(h.date).toLocaleString('vi-VN')} · Hoa hồng: ${fmt(h.commission)} đ · Thu nhập Sale: ${fmt(h.saleProfit)} đ</div>
+      </div>
+      <div class="hright">${fmt(h.total)} đ</div>
+    </div>`).join('');
+}
+
+/* ============================================================
+   UTIL
+   ============================================================ */
+function emptyRow(colspan,msg){ return `<tr><td colspan="${colspan}" class="empty-state">${msg}</td></tr>`; }
+function escapeHtml(str){
+  if(str===undefined||str===null) return '';
+  return String(str).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+</script>
+</body>
+</html>
